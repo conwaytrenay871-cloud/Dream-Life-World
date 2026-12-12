@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dream Life World — Prototype</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;background:#f7e8f1;font-family:system-ui,Arial;color:#38283a;overflow:hidden}
+  #game{display:block;width:100vw;height:100vh}
+  .panel{position:fixed;z-index:2;background:#ffffffdf;border:1px solid #efd5e5;border-radius:16px;padding:10px 13px;box-shadow:0 4px 18px #6c3d5b22}
+  #brand{top:10px;left:10px;font-weight:800} #hint{top:10px;right:10px;max-width:48%;font-size:12px}
+  #status{left:10px;bottom:14px;font-size:13px}
+  #controls{right:12px;bottom:14px;display:grid;grid-template-columns:repeat(3,48px);gap:5px}
+  button{border:0;border-radius:12px;background:#e9a9cc;color:#43283c;font-weight:800;font-size:18px;min-height:42px}
+  button:active{background:#d77eae}
+  #controls button:nth-child(1){grid-column:2} #controls button:nth-child(2){grid-column:1;grid-row:2}
+  #controls button:nth-child(3){grid-column:2;grid-row:2} #controls button:nth-child(4){grid-column:3;grid-row:2}
+  #action{position:fixed;z-index:3;bottom:150px;right:18px;padding:12px 18px;font-size:14px}
+  #welcome{position:fixed;inset:0;z-index:5;background:#38283acc;display:grid;place-items:center;padding:20px}
+  #welcome article{max-width:440px;background:#fff8fc;border-radius:24px;padding:24px;text-align:center}
+  #welcome h1{color:#b34f86;margin:0 0 8px} #welcome p{line-height:1.5}
+  #welcome button{padding:12px 24px;font-size:15px}
+  @media(min-width:700px){#controls{right:25px;bottom:25px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="brand" class="panel">🏡 Dream Life World</div>
+<div id="hint" class="panel">Explore your first home<br>Move with the arrows or WASD</div>
+<div id="status" class="panel">✨ Welcome home! Find the pink door.</div>
+<div id="controls" class="panel">
+  <button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button>
+</div>
+<button id="action">Interact</button>
+<div id="welcome"><article><h1>Dream Life World ✨</h1><p>Your first little home is ready! Walk around, explore the rooms and discover your dream life. This is an early playable prototype — we'll add detailed characters, furniture and more rooms as we build.</p><button id="start">Enter my home</button></article></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(() => {
+const canvas=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setClearColor(0xccecf5);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xccecf5);
+scene.fog=new THREE.Fog(0xccecf5,24,48);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+camera.position.set(0,10,13);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb58ba5,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(-6,12,7); sun.castShadow=true; scene.add(sun);
+function mat(color,rough=.8){return new THREE.MeshStandardMaterial({color,roughness:rough})}
+function box(w,h,d,x,y,z,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+const floor=box(22,.25,18,0,-.15,0,0xe9d8c8);
+const lawn=box(80,.2,80,0,-.4,0,0x8ecb91);
+const wall=0xfff4f7, trim=0xe8a5c8;
+// House outer walls, open front for viewing
+box(22,5,.35,0,2.5,-8.8,wall); box(.35,5,18,-10.8,2.5,0,wall); box(.35,5,18,10.8,2.5,0,wall);
+box(7,5,.35,-7,2.5,8.8,wall); box(7,5,.35,7,2.5,8.8,wall);
+box(22,.35,.5,0,5.05,-8.8,trim);
+// room divider walls
+box(.22,3.2,9,-3,1.6,-4.2,0xf6dbe8); box(7,3.2,.22,6.5,1.6,-2,0xf6dbe8);
+box(7,3.2,.22,-6.5,1.6,2,0xf6dbe8);
+// rugs
+box(5,.08,3,-6,.02,-3,0xe8a9ca); box(5,.08,3,5,.02,-4,0xd7c7ed); box(5,.08,3,5,.02,4,0xf2c7b0);
+// sofa living room
+box(4,.65,1.3,-6,.45,1,0xd69ab9); box(4,1.1,.35,-6,.9,.35,0xd69ab9);
+for(let x of [-7.4,-4.6])box(.45,.8,1.3,x,.4,1,0xc982a9);
+// kitchen counter
+box(5,1,.9,5,.55,-6,0xf4eee8); box(5,.12,1,5,1.1,-6,0xffffff);
+for(let x of [3.3,4.5,5.7])box(.65,.7,.65,x,.45,-6,0xb7c7a6);
+// bedroom bed
+box(3,.45,3,-6,.3,-5.5,0xffffff); box(3,.25,1.1,-6,.68,-6.3,0xe9a5c8);
+box(.8,.35,.8,-7,.65,-6.3,0xffffff); box(.8,.35,.8,-5,.65,-6.3,0xffffff);
+// bathroom tub and mirror
+box(2,.65,1,7,.35,5,0xffffff); box(2.3,1.5,.12,7,1.6,6.8,0xc7e5ef);
+// doors and windows
+box(2.1,3,.16,0,1.5,8.58,0xd978aa);
+for(let x of [-8,-5,5,8]){box(1.7,1.5,.12,x,3.1,-8.58,0x9ed8eb);box(1.85,.12,.18,x,3.1,-8.48,0xffffff);}
+// pool outside to right
+box(7,.18,5,16,-.05,3,0x66cce4); box(7,.2,.2,16,.05,.0,0xffffff);
+for(let i=0;i<5;i++){const t=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.7,16),mat(0x8cbd70));t.position.set(13+i*1.5,.75,7);scene.add(t);}
+// character simple stylised placeholder
+const avatar=new THREE.Group(); scene.add(avatar); avatar.position.set(0,0,5.7);
+const skin=mat(0xc98c68), hair=mat(0x34252a), pink=mat(0xe879b1), pants=mat(0x627da9), shoe=mat(0xffffff);
+function part(geo,material,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;avatar.add(m);return m;}
+part(new THREE.CylinderGeometry(.34,.42,1.05,20),pink,0,1.05,0);
+part(new THREE.SphereGeometry(.36,24,18),skin,0,1.85,0);
+part(new THREE.SphereGeometry(.38,24,16,0,Math.PI*2,0,Math.PI*.65),hair,0,1.98,-.06);
+part(new THREE.CylinderGeometry(.13,.16,.8,12),pants,-.2,.35,0);part(new THREE.CylinderGeometry(.13,.16,.8,12),pants,.2,.35,0);
+part(new THREE.BoxGeometry(.3,.16,.48),shoe,-.2,-.08,.08);part(new THREE.BoxGeometry(.3,.16,.48),shoe,.2,-.08,.08);
+part(new THREE.CylinderGeometry(.1,.12,.72,12),skin,-.43,1.05,0);part(new THREE.CylinderGeometry(.1,.12,.72,12),skin,.43,1.05,0);
+// face
+part(new THREE.SphereGeometry(.045,12,8),mat(0x38252b),-.13,1.9,.31);part(new THREE.SphereGeometry(.045,12,8),mat(0x38252b),.13,1.9,.31);
+const keys={};let moving=null;let message='✨ Welcome home! Find the pink door.';
+function setMsg(s){message=s;document.querySelector('#status').textContent=s;}
+document.querySelectorAll('[data-move]').forEach(b=>{const dir=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();moving=dir;});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>moving=null));});
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function interact(){const p=avatar.position;if(p.z>3.8&&Math.abs(p.x)<2.5)setMsg('🚪 You found the front door! Welcome to your dream home.');else if(p.x>2&&p.z>2)setMsg('🛁 Bathroom time! More details coming soon.');else if(p.x>2&&p.z<0)setMsg('🍓 You are in the kitchen. Time to cook!');else if(p.x<0&&p.z<0)setMsg('🛏️ This is your cosy bedroom.');else if(p.x>12)setMsg('🏊 Pool time! Splash into your day.');else setMsg('✨ Keep exploring — your dream life is just beginning!');}
+document.querySelector('#action').addEventListener('click',interact);
+document.querySelector('#start').addEventListener('click',()=>document.querySelector('#welcome').remove());
+function animate(){requestAnimationFrame(animate);let dx=0,dz=0;const f=keys['w']||keys['arrowup']||moving==='forward',b=keys['s']||keys['arrowdown']||moving==='back',l=keys['a']||keys['arrowleft']||moving==='left',r=keys['d']||keys['arrowright']||moving==='right';if(f)dz-=1;if(b)dz+=1;if(l)dx-=1;if(r)dx+=1;if(dx||dz){const len=Math.hypot(dx,dz);avatar.position.x+=dx/len*.105;avatar.position.z+=dz/len*.105;avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-9.5,18);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-7.5,12);avatar.rotation.y=Math.atan2(dx,dz);setMsg('✨ Exploring Dream Life World...');}
+const target=new THREE.Vector3(avatar.position.x,0,avatar.position.z);camera.position.lerp(new THREE.Vector3(target.x,9.5,target.z+12),.045);camera.lookAt(target.x,1.1,target.z-1);
+renderer.render(scene,camera);}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script>
+</body></html>
