@@ -147,15 +147,14 @@ window.move=(dx,dz)=>{let p=people[selected];p.position.x=Math.max(-7,Math.min(7
 function animate(){requestAnimationFrame(animate);people.forEach((p,i)=>{p.rotation.y+=.002*(i%2?1:-1)});renderer.render(scene,camera)}
 animate();
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ // Open ground-floor living room
+box(12.8,.2,8.8,0,.25,0,cream);
+box(12.8,3.3,.25,0,1.9,-4.35,pink);
+box(.25,3.3,8.8,-6.35,1.9,0,pink);
+box(.25,3.3,8.8,6.35,1.9,0,pink);
+box(4,3.3,.25,-4.4,1.9,4.35,pink);
+box(4,3.3,.25,4.4,1.9,4.35,pink);
  
-// DREAM LIFE WORLD - LUXURY LIVING ROOM
-const livingFloor = mat(0xf1dfd1);
-const sofaMat = mat(0xe9b7d0);
-const cushionMat = mat(0xffe9f2);
-const woodMat = mat(0x9b694e);
-const marbleMat = mat(0xfaf6f0);
-const tvMat = mat(0x171923);
-
 // Living room platform and rug
 box(8,0.18,6,4,0.25,9,livingFloor);
 box(5.5,0.08,3.8,4,0.37,9,mat(0xd9b5ca));
