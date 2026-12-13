@@ -147,6 +147,55 @@ window.move=(dx,dz)=>{let p=people[selected];p.position.x=Math.max(-7,Math.min(7
 function animate(){requestAnimationFrame(animate);people.forEach((p,i)=>{p.rotation.y+=.002*(i%2?1:-1)});renderer.render(scene,camera)}
 animate();
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ 
+// DREAM LIFE WORLD - LUXURY LIVING ROOM
+const livingFloor = mat(0xf1dfd1);
+const sofaMat = mat(0xe9b7d0);
+const cushionMat = mat(0xffe9f2);
+const woodMat = mat(0x9b694e);
+const marbleMat = mat(0xfaf6f0);
+const tvMat = mat(0x171923);
+
+// Living room platform and rug
+box(8,0.18,6,4,0.25,9,livingFloor);
+box(5.5,0.08,3.8,4,0.37,9,mat(0xd9b5ca));
+
+// L-shaped sofa
+box(3.6,0.55,1.05,4,0.85,10,sofaMat);
+box(3.6,1.05,0.28,4,1.35,10.45,sofaMat);
+box(0.35,0.8,1.1,2.2,1,10,sofaMat);
+box(0.35,0.8,1.1,5.8,1,10,sofaMat);
+
+// Sofa cushions
+for(let x of [2.9,3.8,4.7]){
+ box(.65,.12,.65,x,1.18,9.9,cushionMat);
+}
+
+// Coffee table
+cylinder(1.1,1.1,.12,4,.85,8,marbleMat,32);
+cylinder(.12,.12,.8,4,.45,8,gold,16);
+
+// TV console and screen
+box(3.5,.5,.55,4,0.7,6.2,woodMat);
+box(2.7,1.55,.12,4,1.85,6.15,tvMat);
+box(2.45,1.3,.04,4,1.85,6.05,mat(0x34445b));
+
+// Decorative plants
+for(let x of [1,7]){
+ cylinder(.35,.4,.6,x,.55,7,mat(0xc58b68));
+ sphere(.65,x,.95,7,green);
+ sphere(.45,x+.2,1.35,7,green);
+}
+
+// Gold decorative lights
+for(let x of [2,6]){
+ cylinder(.08,.08,1.5,x,2.2,8,gold);
+ sphere(.28,x,1.4,8,mat(0xffe7a8));
+}
+
+document.getElementById('message').textContent =
+'Welcome to your luxury living room!';
+
 </script>
 </body>
 </html>
